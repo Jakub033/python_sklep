@@ -1,0 +1,84 @@
+{% extends "shop/base.html" %}
+
+{% block title %}Moje zamówienia{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 fw-bold">Moje zamówienia</h2>
+
+    {% if orders %}
+        <div class="card p-4 rounded-3 shadow-sm border-0" style="background-color: #212529; color: white;">
+
+            <div class="table-responsive">
+                <table class="table table-dark table-borderless align-middle mb-0">
+                    <thead style="border-bottom: 1px solid #373b3e;">
+                        <tr class="text-secondary text-uppercase" style="font-size: 0.85rem; letter-spacing: 1px;">
+                            <th scope="col" class="py-3">Nr zamówienia</th>
+                            <th scope="col" class="py-3">Data</th>
+                            <th scope="col" class="py-3">Miasto</th>
+                            <th scope="col" class="py-3">Kwota</th>
+                            <th scope="col" class="py-3">Status</th>
+                            <th scope="col" class="py-3 text-end">Akcja</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for order in orders %}
+                        <tr style="border-bottom: 1px solid #373b3e;">
+                            <td class="py-4 fw-bold">#{{ order.id }}</td>
+                            <td class="py-4">{{ order.created|date:"d.m.Y H:i" }}</td>
+                            <td class="py-4">{{ order.city }}</td>
+
+                            <td class="py-4 text-primary fw-bold fs-5">
+                                {{ order.get_total_cost }} PLN
+                            </td>
+
+                            <td class="py-4">
+                                {% if order.cancelled %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger rounded-pill px-3">Anulowane</span>
+                                {% elif order.paid %}
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3">Opłacone</span>
+                                {% else %}
+                                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning rounded-pill px-3">Oczekuje na płatność</span>
+                                {% endif %}
+                            </td>
+
+                           <td class="py-4 text-end">
+    {% if order.cancelled %}
+        <span class="text-secondary fst-italic">Zamówienie zamknięte</span>
+
+    {% else %}
+        {% if not order.paid %}
+            <a href="{% url 'orders:order_pay' order.id %}"
+               class="btn btn-sm btn-success me-2 hover-scale fw-bold shadow-sm"
+               onclick="return confirm('Symulacja bramki płatniczej.\nCzy chcesz opłacić zamówienie kwotą {{ order.get_total_cost }} PLN?');">
+                <i class="bi bi-credit-card-2-front me-1"></i> Opłać
+            </a>
+        {% endif %}
+
+        <a href="{% url 'orders:order_cancel' order.id %}"
+           class="btn btn-sm btn-outline-danger hover-scale fw-bold border-0"
+           onclick="return confirm('{% if order.paid %}Uwaga: Zamówienie jest opłacone.\nCzy chcesz je anulować i otrzymać zwrot środków?{% else %}Czy na pewno chcesz anulować to zamówienie?{% endif %}');">
+            <i class="bi bi-x-circle me-1"></i> Odwołaj
+        </a>
+    {% endif %}
+</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-basket3 display-1 text-secondary mb-3"></i>
+            <h3 class="text-white">Brak zamówień</h3>
+            <p class="text-secondary">Nie złożyłeś jeszcze żadnego zamówienia w tej sesji.</p>
+            <a href="{% url 'shop:product_list' %}" class="btn btn-primary mt-3 px-4 py-2 rounded-pill">
+                Wróć do sklepu
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

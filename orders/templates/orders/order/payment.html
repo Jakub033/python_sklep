@@ -1,0 +1,29 @@
+{% extends "shop/base.html" %}
+
+{% block title %}Płatność{% endblock %}
+
+{% block content %}
+<div class="container mt-5 text-center" style="max-width: 500px;">
+    <div class="card shadow-sm bg-dark text-white border-secondary">
+        <div class="card-header border-secondary py-3">
+
+        <div class="card-body p-5">
+            <p class="lead">Zamówienie nr <strong>#{{ order.id }}</strong> zostało utworzone.</p>
+            <hr class="border-secondary my-4">
+            
+            <h4 class="mb-3">Kwota do zapłaty:</h4>
+            <h1 class="display-4 text-primary fw-bold mb-4">{{ order.get_total_cost }} PLN</h1>
+            
+            <div class="d-grid gap-3">
+                <a href="{% url 'orders:payment_process' order.id %}" class="btn btn-success btn-lg py-3 fw-bold hover-scale">
+                    <i class="bi bi-credit-card-2-front me-2"></i> Zapłać teraz
+                </a>
+                
+                <a href="{% url 'shop:product_list' %}" class="btn btn-outline-secondary">
+                    Zapłać później - wróć do strony głównej
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

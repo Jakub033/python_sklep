@@ -1,0 +1,28 @@
+{% extends "shop/base.html" %}
+
+{% block title %}Sukces!{% endblock %}
+
+{% block content %}
+<div class="container mt-5 text-center">
+    <div class="card border-0 bg-transparent">
+        <div class="card-body">
+            <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+            
+            <h1 class="mt-4 fw-bold text-white">Dziękujemy za płatność!</h1>
+            <p class="lead text-secondary mt-3">
+                Twoje zamówienie nr <strong>#{{ order.id }}</strong> zostało opłacone i przyjęte do realizacji.
+            </p>
+            
+            <div class="mt-5">
+                <a href="{% url 'shop:product_list' %}" class="btn btn-primary px-5 py-3 rounded-pill fw-bold">
+                    Wróć do sklepu
+                </a>
+                <br><br>
+                <a href="{% url 'orders:user_orders' %}" class="text-decoration-none text-secondary">
+                    Zobacz historię zamówień
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

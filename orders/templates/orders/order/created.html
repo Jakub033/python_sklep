@@ -1,0 +1,12 @@
+{% extends "shop/base.html" %}
+
+{% block title %}Dziękujemy!{% endblock %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h1 class="text-success">Dziękujemy za zamówienie!</h1>
+    <p class="lead">Twoje zamówienie nr <strong>{{ order.id }}</strong> zostało przyjęte.</p>
+    <hr>
+    <a href="{% url 'shop:product_list' %}" class="btn btn-primary">Wróć do sklepu</a>
+</div>
+{% endblock %}

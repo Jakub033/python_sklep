@@ -1,0 +1,104 @@
+{% extends "shop/base.html" %}
+
+{% block title %}
+    {{ product.name }} - Księgarnia
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .category-link {
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    .category-link:hover {
+        background-color: var(--bs-primary) !important; /* Wypełnienie kolorem po najechaniu */
+        color: white !important;
+        transform: translateY(-2px); /* Lekkie uniesienie */
+    }
+</style>
+
+<div class="container mt-4 mb-5">
+
+    <div class="row mb-4">
+        <div class="col-12 offset-lg-1">
+            <a href="{% url 'shop:product_list' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                <i class="bi bi-arrow-left me-2"></i>Wróć do sklepu
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-5 align-items-center">
+
+        <div class="col-md-6 col-lg-5 offset-lg-1">
+            <div class="product-image-container text-center rounded-4 overflow-hidden shadow-lg position-relative"
+                 style="background: #2c3035;">
+
+                {% if product.image %}
+                    <img src="{{ product.image.url }}"
+                         alt="{{ product.name }}"
+                         class="img-fluid"
+                         style="max-height: 600px; object-fit: contain; width: 100%;">
+                {% else %}
+                    <div class="d-flex align-items-center justify-content-center text-secondary" style="height: 400px;">
+                        <div>
+                            <i class="bi bi-book display-1"></i>
+                            <p class="mt-2">Brak okładki</p>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-6">
+            <div class="mb-3">
+    <a href="{{ product.category.get_absolute_url }}"
+       class="category-link badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill border border-primary border-opacity-25">
+        {{ product.category.name }}
+    </a>
+</div>
+
+                <h1 class="display-5 fw-bold mb-2 text-white">{{ product.name }}</h1>
+
+{% if product.author %}
+    <div class="mb-4">
+        <span class="text-secondary text-uppercase fw-bold small" style="letter-spacing: 3px;">
+            {{ product.author }}
+        </span>
+    </div>
+{% else %}
+    <div class="mb-4"></div>
+{% endif %}
+
+<div class="mb-4">
+    <span class="display-6 fw-bold text-primary">{{ product.price }} PLN</span>
+</div>
+
+<div class="lead text-secondary mb-5" style="font-size: 1.1rem; line-height: 1.8;">
+    {{ product.description|linebreaks }}
+</div>
+
+                <div class="d-flex gap-3">
+                    <form action="{% url 'cart:cart_add' product.id %}" method="post" class="w-100" style="max-width: 400px;">
+    {% csrf_token %}
+
+    <input type="hidden" name="quantity" value="1">
+    <input type="hidden" name="override" value="False">
+
+    <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill w-100 fw-bold shadow-primary transition-all">
+        <i class="bi bi-cart-plus me-2"></i> Dodaj do koszyka
+    </button>
+</form>
+                </div>
+
+                <div class="mt-4 pt-4 border-top border-secondary border-opacity-25 d-flex gap-4 text-secondary small">
+                    <div><i class="bi bi-check-circle-fill text-success me-2"></i>Dostępny od ręki</div>
+                    <div><i class="bi bi-truck me-2"></i>Wysyłka 24h</div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

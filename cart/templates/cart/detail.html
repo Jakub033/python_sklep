@@ -1,0 +1,187 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}
+    Twój koszyk
+{% endblock %}
+
+{% block content %}
+
+<style>
+    /* Stylizacja tabeli dla ciemnego motywu */
+    .cart-table {
+        background-color: #212529;
+        border-radius: 15px;
+        overflow: hidden; /* Żeby rogi tabeli były zaokrąglone */
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+    .cart-table th {
+        background-color: #2c3035;
+        color: #adb5bd;
+        font-weight: 600;
+        border-bottom: 2px solid rgba(255,255,255,0.1);
+        padding: 20px;
+    }
+    .cart-table td {
+        background-color: #212529;
+        color: #fff;
+        vertical-align: middle;
+        padding: 20px;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .cart-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Input ilości */
+    .quantity-input {
+        background-color: #2c3035;
+        border: 1px solid rgba(255,255,255,0.2);
+        color: white;
+        width: 70px;
+        text-align: center;
+        border-radius: 10px;
+        padding: 5px;
+    }
+    .quantity-input:focus {
+        background-color: #2c3035;
+        color: white;
+        border-color: var(--bs-primary);
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+
+    /* Przycisk usuwania */
+    .btn-remove {
+        color: #6c757d;
+        transition: color 0.3s;
+    }
+    .btn-remove:hover {
+        color: #dc3545; /* Czerwony przy najechaniu */
+    }
+</style>
+
+<div class="container mt-5 mb-5">
+
+    <div class="row mb-4">
+        <div class="col-lg-10 offset-lg-1">
+            <h2 class="text-white fw-bold display-6">Twój koszyk</h2>
+            <p class="text-secondary">
+                Liczba produktów: <span class="text-primary fw-bold">{{ cart|length }}</span>
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-10 offset-lg-1">
+
+            {% if cart|length > 0 %}
+            <div class="table-responsive shadow-lg rounded-4">
+                <table class="table cart-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Produkt</th>
+                            <th>Ilość</th>
+                            <th class="text-end">Cena jedn.</th>
+                            <th class="text-end">Suma</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart %}
+                            {% with product=item.product %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <a href="{{ product.get_absolute_url }}">
+                                            {% if product.image %}
+                                                <img src="{{ product.image.url }}" alt="{{ product.name }}"
+                                                     class="rounded-3 me-3"
+                                                     style="width: 60px; height: 80px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="rounded-3 me-3 bg-secondary bg-opacity-25 d-flex align-items-center justify-content-center"
+                                                     style="width: 60px; height: 80px;">
+                                                    <i class="bi bi-book text-secondary"></i>
+                                                </div>
+                                            {% endif %}
+                                        </a>
+                                        <div>
+                                            <a href="{{ product.get_absolute_url }}" class="text-decoration-none text-white fw-bold">
+                                                {{ product.name }}
+                                            </a>
+                                            <div class="small text-secondary">{{ product.category.name }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <form action="{% url 'cart:cart_add' product.id %}" method="post" class="d-flex align-items-center">
+                                        {% csrf_token %}
+
+                                        <input type="number"
+                                               name="quantity"
+                                               value="{{ item.quantity }}"
+                                               min="0"
+                                               class="form-control quantity-input"
+                                               onchange="this.form.submit()">
+                                        <input type="hidden" name="override" value="True">
+                                    </form>
+                                </td>
+
+                                <td class="text-end text-secondary">
+                                    {{ item.price }} PLN
+                                </td>
+
+                                <td class="text-end fw-bold text-primary">
+                                    {{ item.total_price }} PLN
+                                </td>
+
+                                <td class="text-end">
+                                    <form action="{% url 'cart:cart_remove' product.id %}" method="post">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-link btn-remove p-0 border-0" title="Usuń z koszyka">
+                                            <i class="bi bi-trash3-fill fs-5"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endwith %}
+                        {% endfor %}
+
+                        <tr style="background-color: #2c3035;">
+                            <td colspan="3" class="text-end text-uppercase text-secondary small fw-bold pt-4">
+                                Łączna kwota do zapłaty
+                            </td>
+                            <td colspan="2" class="text-end pt-4 pe-4">
+                                <span class="display-6 fw-bold text-white">{{ cart.get_total_price }} PLN</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-4">
+                <a href="{% url 'shop:product_list' %}" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="bi bi-arrow-left me-2"></i>Kontynuuj zakupy
+                </a>
+                <a href="{% url 'orders:order_create' %}" class="btn btn-primary btn-lg rounded-pill px-5 shadow-primary fw-bold">
+                    Przejdź do kasy <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+            </div>
+
+            {% else %}
+            <div class="text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-cart-x display-1 text-secondary opacity-50"></i>
+                </div>
+                <h3 class="text-white fw-bold mb-3">Twój koszyk jest pusty</h3>
+                <a href="{% url 'shop:product_list' %}" class="btn btn-primary rounded-pill px-5 py-2">
+                    Wróć do sklepu
+                </a>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
